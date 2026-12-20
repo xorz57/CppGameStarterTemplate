@@ -1,6 +1,5 @@
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_init.h>
-#include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_video.h>
 #include <glad/gl.h>
 
@@ -69,11 +68,6 @@ int main(int argc, char* argv[]) {
       if (event.type == SDL_EVENT_QUIT) {
         running = false;
       }
-    }
-
-    if (static_cast<bool>(SDL_GetWindowFlags(window) & SDL_WINDOW_MINIMIZED)) {
-      SDL_Delay(10);
-      continue;
     }
 
     int w{};
