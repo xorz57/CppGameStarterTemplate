@@ -5,9 +5,12 @@
 #include <glad/gl.h>
 
 #include <cstdlib>
+#include <iostream>
+#include <print>
 
 int main(int argc, char* argv[]) {
   if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) {
+    std::println(std::cerr, "Failed to initialize SDL: {}", SDL_GetError());
     return EXIT_FAILURE;
   }
 
@@ -23,26 +26,39 @@ int main(int argc, char* argv[]) {
   SDL_WindowFlags flags{SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIDDEN};
   SDL_Window* window{SDL_CreateWindow("CppGameStarterTemplate", 1'280, 720, flags)};
   if (window == nullptr) {
+    std::println(std::cerr, "Failed to create window: {}", SDL_GetError());
     SDL_Quit();
     return EXIT_FAILURE;
   }
 
   SDL_GLContext context{SDL_GL_CreateContext(window)};
   if (context == nullptr) {
+    std::println(std::cerr, "Failed to create OpenGL context: {}", SDL_GetError());
     SDL_DestroyWindow(window);
     SDL_Quit();
     return EXIT_FAILURE;
   }
 
   if (gladLoadGL(reinterpret_cast<GLADloadfunc>(SDL_GL_GetProcAddress)) == 0) {
+    std::println(std::cerr, "Failed to load OpenGL functions");
     SDL_GL_DestroyContext(context);
     SDL_DestroyWindow(window);
     SDL_Quit();
     return EXIT_FAILURE;
   }
 
-  SDL_GL_MakeCurrent(window, context);
-  SDL_GL_SetSwapInterval(1);
+  if (!SDL_GL_MakeCurrent(window, context)) {
+    std::println(std::cerr, "Failed to make the OpenGL context current: {}", SDL_GetError());
+    SDL_GL_DestroyContext(context);
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+    return EXIT_FAILURE;
+  }
+
+  if (!SDL_GL_SetSwapInterval(1)) {
+    std::println(std::cerr, "Failed to enable vertical synchronization: {}", SDL_GetError());
+  }
+
   SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
   SDL_ShowWindow(window);
 
