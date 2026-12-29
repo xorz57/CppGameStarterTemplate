@@ -1,4 +1,7 @@
-/build/
-/cmake-build-*/
-
+# VSCode
 /.cache/
+/build/
+
+# CLion
+/.idea/
+/cmake-build-*/
